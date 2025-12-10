@@ -1,66 +1,135 @@
-## Foundry
+# Signers
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+An on-chain guestbook smart contract. Visitors sign with their Ethereum wallet, and the contract captures the ETH price at the moment of signing using Chainlink Price Feeds.
 
-Foundry consists of:
+## Deployed Contract
 
--   **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
--   **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
--   **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
--   **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+**Mainnet:** [`0x42c410D1995D2609197A3c1F504e8b834BE046Ee`](https://etherscan.io/address/0x42c410D1995D2609197A3c1F504e8b834BE046Ee)
 
-## Documentation
+## Live Demo
 
-https://book.getfoundry.sh/
+- [benwoodall.com/signers/](https://benwoodall.com/signers/)
+- [benwoodall.eth.limo/signers/](https://benwoodall.eth.limo/signers/)
+- [bendoubleu.eth.limo/signers/](https://bendoubleu.eth.limo/signers/)
+- [bendoubleu.llyxx.me/signers/](https://bendoubleu.llyxx.me/signers/)
 
-## Usage
+## Features
+
+- One signature per address (no duplicates)
+- Captures ETH/USD price at signing time via Chainlink
+- Batch getter for efficient pagination
+- Events for indexing
+- No admin functions (fully decentralized)
+
+## Tech Stack
+
+- Solidity ^0.8.20
+- Foundry (Forge, Anvil, Cast)
+- Chainlink Price Feeds
+
+## Development
+
+### Prerequisites
+
+- [Foundry](https://book.getfoundry.sh/getting-started/installation)
+
+### Install Dependencies
+
+```bash
+forge install
+```
 
 ### Build
 
-```shell
-$ forge build
+```bash
+forge build
 ```
 
 ### Test
 
-```shell
-$ forge test
+```bash
+forge test
 ```
 
-### Format
+### Test with Verbosity
 
-```shell
-$ forge fmt
+```bash
+forge test -vvv
 ```
 
-### Gas Snapshots
+### Gas Report
 
-```shell
-$ forge snapshot
+```bash
+forge test --gas-report
 ```
 
-### Anvil
+### Local Development
 
-```shell
-$ anvil
+```bash
+# Start local node
+anvil
+
+# Deploy with mock price feed (in another terminal)
+forge script script/DeployLocal.s.sol --rpc-url http://localhost:8545 --broadcast
 ```
 
-### Deploy
+## Deployment
 
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
+### Using Keystore (Recommended)
+
+```bash
+# Import your key (one-time setup)
+cast wallet import mykey --interactive
+
+# Deploy to Sepolia
+forge script script/Deploy.s.sol \
+  --rpc-url https://ethereum-sepolia-rpc.publicnode.com \
+  --account mykey \
+  --sender YOUR_ADDRESS \
+  --broadcast \
+  --verify
+
+# Deploy to Mainnet
+forge script script/Deploy.s.sol \
+  --rpc-url https://ethereum-rpc.publicnode.com \
+  --account mykey \
+  --sender YOUR_ADDRESS \
+  --broadcast \
+  --verify
 ```
 
-### Cast
+## Contract Interface
 
-```shell
-$ cast <subcommand>
+```solidity
+// Sign the guestbook
+function sign() external;
+
+// Check if address has signed
+function hasSigned(address) external view returns (bool);
+
+// Get total signature count
+function getSignatureCount() external view returns (uint256);
+
+// Get single signature
+function getSignature(uint256 index) external view returns (
+    address signer,
+    uint256 timestamp,
+    uint256 ethPriceUSD
+);
+
+// Batch get signatures (for pagination)
+function getSignatures(uint256 startIndex, uint256 count) external view returns (
+    address[] memory signers,
+    uint256[] memory timestamps,
+    uint256[] memory ethPrices
+);
 ```
 
-### Help
+## Chainlink Price Feeds
 
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+- **Mainnet ETH/USD:** `0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419`
+- **Sepolia ETH/USD:** `0x694AA1769357215DE4FAC081bf1f309aDC325306`
+
+## License
+
+MIT
