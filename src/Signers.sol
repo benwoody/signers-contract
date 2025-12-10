@@ -32,12 +32,7 @@ contract Signers {
     /// @param timestamp Unix timestamp of the signature
     /// @param ethPriceUSD ETH price at time of signing (8 decimals)
     /// @param totalSigners Total number of signers after this signature
-    event Signed(
-        address indexed signer,
-        uint256 timestamp,
-        uint256 ethPriceUSD,
-        uint256 totalSigners
-    );
+    event Signed(address indexed signer, uint256 timestamp, uint256 ethPriceUSD, uint256 totalSigners);
 
     /// @notice Initializes the contract with a Chainlink price feed
     /// @param _priceFeed Address of the Chainlink ETH/USD price feed
@@ -50,15 +45,9 @@ contract Signers {
     function sign() external {
         require(!hasSigned[msg.sender], "Already signed");
 
-        (, int256 price, , , ) = priceFeed.latestRoundData();
+        (, int256 price,,,) = priceFeed.latestRoundData();
 
-        signatures.push(
-            Signature({
-                signer: msg.sender,
-                timestamp: block.timestamp,
-                ethPriceUSD: uint256(price)
-            })
-        );
+        signatures.push(Signature({signer: msg.sender, timestamp: block.timestamp, ethPriceUSD: uint256(price)}));
 
         hasSigned[msg.sender] = true;
 
@@ -76,9 +65,7 @@ contract Signers {
     /// @return signer The address that signed
     /// @return timestamp Unix timestamp of the signature
     /// @return ethPriceUSD ETH price at time of signing (8 decimals)
-    function getSignature(
-        uint256 index
-    )
+    function getSignature(uint256 index)
         external
         view
         returns (address signer, uint256 timestamp, uint256 ethPriceUSD)
@@ -94,17 +81,10 @@ contract Signers {
     /// @return signers Array of signer addresses
     /// @return timestamps Array of signature timestamps
     /// @return ethPrices Array of ETH prices at signing time
-    function getSignatures(
-        uint256 startIndex,
-        uint256 count
-    )
+    function getSignatures(uint256 startIndex, uint256 count)
         external
         view
-        returns (
-            address[] memory signers,
-            uint256[] memory timestamps,
-            uint256[] memory ethPrices
-        )
+        returns (address[] memory signers, uint256[] memory timestamps, uint256[] memory ethPrices)
     {
         uint256 total = signatures.length;
         require(startIndex < total, "Start index out of bounds");
