@@ -1,0 +1,12 @@
+# Compiler files
+cache/
+out/
+
+# Broadcast logs (contain deployment details)
+broadcast/
+
+# Docs
+docs/
+
+# Dotenv file
+.env
